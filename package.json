@@ -1,0 +1,33 @@
+{
+  "name": "officedroid-ai",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "next": "^14.2.35",
+    "@supabase/supabase-js": "^2.45.7",
+    "stripe": "^17.5.0",
+    "@anthropic-ai/sdk": "^0.32.1",
+    "framer-motion": "^11.15.0",
+    "tsparticles": "^3.5.0",
+    "jspdf": "^2.5.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.17",
+    "@types/react-dom": "^18.3.5",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "^14.2.35",
+    "autoprefixer": "^10.4.20"
+  }
+}
