@@ -8,6 +8,7 @@ export interface NavItem {
 // retail, etc.) get toggled on top of this base in a later phase.
 export const navItems: NavItem[] = [
   { path: '', label: 'Dashboard' },
+  { path: 'agents', label: 'Agents' },
   { path: 'clients', label: 'Clients' },
   { path: 'bookings', label: 'Bookings' },
   { path: 'invoices', label: 'Invoices' },

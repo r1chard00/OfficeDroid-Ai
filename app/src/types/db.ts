@@ -69,6 +69,53 @@ export type InvoiceItem = {
   unit_price_cents: number
 }
 
+export type ApprovalStatus = 'pending' | 'approved' | 'rejected' | 'expired'
+export type EventSeverity = 'info' | 'warning' | 'critical'
+
+export type AgentAllocation = {
+  id: string
+  business_id: string
+  agent_id: string
+  is_enabled: boolean
+  config: Record<string, unknown>
+  created_at: string
+}
+
+export type AgentApproval = {
+  id: string
+  business_id: string
+  agent_id: string
+  action_type: string
+  action_data: Record<string, unknown>
+  reasoning: string | null
+  risk_score: number
+  status: ApprovalStatus
+  expires_at: string
+  created_at: string
+  resolved_at: string | null
+}
+
+export type OrchestratorEvent = {
+  id: string
+  business_id: string
+  event_type: string
+  severity: EventSeverity
+  title: string
+  agent_id: string | null
+  metadata: Record<string, unknown>
+  created_at: string
+  read_at: string | null
+}
+
+export type AuditLog = {
+  id: string
+  business_id: string
+  actor_user_id: string | null
+  action: string
+  metadata: Record<string, unknown>
+  created_at: string
+}
+
 export type Database = {
   public: {
     Tables: {
@@ -160,6 +207,46 @@ export type Database = {
           quantity?: number
           unit_price_cents?: number
         }
+        Relationships: []
+      }
+      agent_allocations: {
+        Row: AgentAllocation
+        Insert: { business_id: string; agent_id: string; is_enabled?: boolean; config?: Record<string, unknown> }
+        Update: { is_enabled?: boolean; config?: Record<string, unknown> }
+        Relationships: []
+      }
+      agent_approvals: {
+        Row: AgentApproval
+        Insert: {
+          business_id: string
+          agent_id: string
+          action_type: string
+          action_data?: Record<string, unknown>
+          reasoning?: string | null
+          risk_score?: number
+          status?: ApprovalStatus
+          expires_at?: string
+        }
+        Update: { status?: ApprovalStatus; resolved_at?: string | null }
+        Relationships: []
+      }
+      orchestrator_events: {
+        Row: OrchestratorEvent
+        Insert: {
+          business_id: string
+          event_type: string
+          severity?: EventSeverity
+          title: string
+          agent_id?: string | null
+          metadata?: Record<string, unknown>
+        }
+        Update: { read_at?: string | null }
+        Relationships: []
+      }
+      audit_logs: {
+        Row: AuditLog
+        Insert: { business_id: string; actor_user_id?: string | null; action: string; metadata?: Record<string, unknown> }
+        Update: Record<string, never>
         Relationships: []
       }
     }

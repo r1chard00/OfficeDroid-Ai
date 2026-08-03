@@ -14,14 +14,39 @@ in one place for local businesses.
 1. Create a Supabase project.
 2. Run the SQL in `../supabase/migrations` (in order) against it, either via
    the SQL editor or `supabase db push`.
-3. Copy `.env.example` to `.env` and fill in your project's URL and anon key.
-4. `npm install && npm run dev`
+3. Deploy the edge function: `supabase functions deploy execute-agent-action`.
+4. Copy `.env.example` to `.env` and fill in your project's URL and anon key.
+5. `npm install && npm run dev`
 
 ## Structure
 
-- `src/pages` — one file per app page/module (Dashboard, Clients, Bookings,
-  Invoices, plus stubs for Estimates, Expenses, Documents, Messages, Reports,
-  Team, Settings — sector-specific modules layer on top of these later)
+- `src/pages` — one file per app page/module (Dashboard, Agents, Clients,
+  Bookings, Invoices, plus stubs for Estimates, Expenses, Documents, Messages,
+  Reports, Team, Settings — sector-specific modules layer on top of these later)
 - `src/context/AuthContext.tsx` — session + current business
 - `src/types/db.ts` — hand-written types mirroring the SQL schema (regenerate
   with the Supabase CLI once a live project exists)
+- `src/agents.ts` — AI agent registry (which agents exist, which are wired up)
+
+## Agents (the "agentic" layer)
+
+`../supabase/functions/execute-agent-action` runs every agent action through a
+risk-scoring gate: low-risk actions (e.g. checking calendar availability)
+execute immediately, anything above the threshold (e.g. sending an invoice)
+is queued in `agent_approvals` and shows up on the **Agents** page for a
+human to approve or reject. Approving re-invokes the same edge function with
+`skip_approval: true`.
+
+Implemented agents:
+- **Receptionist** — `check_availability` (read-only, always auto-executes)
+- **InvoiceBot** — `send_invoice` (always needs approval), `chase_invoice`
+  (needs approval above ~£500)
+- **BookingBot** — `create_booking` (low risk, auto-executes)
+
+QuoteBot, ReminderBot, and ReviewBot are listed in the registry as roadmap
+items but have no handlers yet. `chase_invoice` currently only logs the
+action (no email provider is wired up) — swap in a real send once one is
+configured. This pattern was ported down from a more complete agent
+orchestration system (Stripe-tiered agent unlocks, credits, Twilio/Resend
+channels, autonomous cron jobs) explored in earlier prototyping; this is the
+trimmed, self-contained version for this codebase.

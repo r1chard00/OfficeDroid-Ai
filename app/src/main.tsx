@@ -7,6 +7,7 @@ import AppLayout from './pages/AppLayout'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 import Dashboard from './pages/Dashboard'
+import Agents from './pages/Agents'
 import Clients from './pages/Clients'
 import ClientDetail from './pages/ClientDetail'
 import Bookings from './pages/Bookings'
@@ -24,6 +25,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/signup" element={<Signup />} />
           <Route path="/app" element={<AppLayout />}>
             <Route index element={<Dashboard />} />
+            <Route path="agents" element={<Agents />} />
             <Route path="clients" element={<Clients />} />
             <Route path="clients/:clientId" element={<ClientDetail />} />
             <Route path="bookings" element={<Bookings />} />

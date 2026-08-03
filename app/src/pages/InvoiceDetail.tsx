@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { useAuth } from '../context/AuthContext'
 import type { Invoice, InvoiceItem, InvoiceStatus } from '../types/db'
 
 const STATUSES: InvoiceStatus[] = ['draft', 'sent', 'paid', 'overdue', 'void']
@@ -11,12 +12,15 @@ function formatCents(cents: number) {
 
 export default function InvoiceDetail() {
   const { invoiceId } = useParams()
+  const { business, session } = useAuth()
   const [invoice, setInvoice] = useState<Invoice | null>(null)
   const [items, setItems] = useState<InvoiceItem[]>([])
   const [description, setDescription] = useState('')
   const [quantity, setQuantity] = useState('1')
   const [unitPrice, setUnitPrice] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [agentBusy, setAgentBusy] = useState(false)
+  const [agentMessage, setAgentMessage] = useState<string | null>(null)
 
   async function loadItems() {
     if (!invoiceId) return
@@ -59,11 +63,44 @@ export default function InvoiceDetail() {
     setInvoice((prev) => (prev ? { ...prev, status } : prev))
   }
 
+  const total = items.reduce((sum, item) => sum + item.quantity * item.unit_price_cents, 0)
+
+  async function requestInvoiceBotAction(actionType: 'send_invoice' | 'chase_invoice') {
+    if (!invoiceId || !business) return
+    setAgentBusy(true)
+    setAgentMessage(null)
+    setError(null)
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke('execute-agent-action', {
+        body: {
+          agent_id: 'invoicebot',
+          action_type: actionType,
+          context: { invoice_id: invoiceId, amount_cents: total },
+          business_id: business.id,
+        },
+        headers: session ? { Authorization: `Bearer ${session.access_token}` } : undefined,
+      })
+      if (invokeError) throw invokeError
+      if (data?.result?.pending_approval) {
+        setAgentMessage('InvoiceBot queued this for your approval — check the Agents page.')
+      } else if (data?.success) {
+        setAgentMessage('InvoiceBot completed the action.')
+        if (actionType === 'send_invoice') {
+          setInvoice((prev) => (prev ? { ...prev, status: 'sent' } : prev))
+        }
+      } else {
+        setError(data?.error ?? 'InvoiceBot could not complete the action.')
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'InvoiceBot request failed.')
+    } finally {
+      setAgentBusy(false)
+    }
+  }
+
   if (!invoice) {
     return <p className="text-neutral-400">Loading…</p>
   }
-
-  const total = items.reduce((sum, item) => sum + item.quantity * item.unit_price_cents, 0)
 
   return (
     <div>
@@ -81,6 +118,28 @@ export default function InvoiceDetail() {
             </option>
           ))}
         </select>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 mb-4">
+        {invoice.status === 'draft' && (
+          <button
+            disabled={agentBusy}
+            onClick={() => requestInvoiceBotAction('send_invoice')}
+            className="text-sm rounded-md bg-indigo-600 text-white px-3 py-2 hover:bg-indigo-500 disabled:opacity-50"
+          >
+            Send via InvoiceBot
+          </button>
+        )}
+        {(invoice.status === 'sent' || invoice.status === 'overdue') && (
+          <button
+            disabled={agentBusy}
+            onClick={() => requestInvoiceBotAction('chase_invoice')}
+            className="text-sm rounded-md border border-neutral-300 dark:border-neutral-700 px-3 py-2 disabled:opacity-50"
+          >
+            Chase payment via InvoiceBot
+          </button>
+        )}
+        {agentMessage && <span className="text-sm text-emerald-600">{agentMessage}</span>}
       </div>
 
       <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 mb-4">
