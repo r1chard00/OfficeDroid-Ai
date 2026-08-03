@@ -69,6 +69,27 @@ export type InvoiceItem = {
   unit_price_cents: number
 }
 
+export type QuoteStatus = 'draft' | 'sent' | 'accepted' | 'rejected' | 'expired'
+
+export type Quote = {
+  id: string
+  business_id: string
+  client_id: string | null
+  number: string
+  status: QuoteStatus
+  notes: string | null
+  valid_until: string | null
+  created_at: string
+}
+
+export type QuoteItem = {
+  id: string
+  quote_id: string
+  description: string
+  quantity: number
+  unit_price_cents: number
+}
+
 export type ApprovalStatus = 'pending' | 'approved' | 'rejected' | 'expired'
 export type EventSeverity = 'info' | 'warning' | 'critical'
 
@@ -203,6 +224,42 @@ export type Database = {
         }
         Update: {
           invoice_id?: string
+          description?: string
+          quantity?: number
+          unit_price_cents?: number
+        }
+        Relationships: []
+      }
+      quotes: {
+        Row: Quote
+        Insert: {
+          business_id: string
+          client_id?: string | null
+          number: string
+          status?: QuoteStatus
+          notes?: string | null
+          valid_until?: string | null
+        }
+        Update: {
+          business_id?: string
+          client_id?: string | null
+          number?: string
+          status?: QuoteStatus
+          notes?: string | null
+          valid_until?: string | null
+        }
+        Relationships: []
+      }
+      quote_items: {
+        Row: QuoteItem
+        Insert: {
+          quote_id: string
+          description: string
+          quantity?: number
+          unit_price_cents?: number
+        }
+        Update: {
+          quote_id?: string
           description?: string
           quantity?: number
           unit_price_cents?: number

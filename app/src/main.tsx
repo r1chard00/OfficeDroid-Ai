@@ -13,6 +13,8 @@ import ClientDetail from './pages/ClientDetail'
 import Bookings from './pages/Bookings'
 import Invoices from './pages/Invoices'
 import InvoiceDetail from './pages/InvoiceDetail'
+import Quotes from './pages/Quotes'
+import QuoteDetail from './pages/QuoteDetail'
 import PageStub from './pages/PageStub'
 
 createRoot(document.getElementById('root')!).render(
@@ -31,15 +33,8 @@ createRoot(document.getElementById('root')!).render(
             <Route path="bookings" element={<Bookings />} />
             <Route path="invoices" element={<Invoices />} />
             <Route path="invoices/:invoiceId" element={<InvoiceDetail />} />
-            <Route
-              path="estimates"
-              element={
-                <PageStub
-                  title="Estimates"
-                  description="Send quotes to prospective clients and convert accepted ones straight into an invoice."
-                />
-              }
-            />
+            <Route path="quotes" element={<Quotes />} />
+            <Route path="quotes/:quoteId" element={<QuoteDetail />} />
             <Route
               path="expenses"
               element={

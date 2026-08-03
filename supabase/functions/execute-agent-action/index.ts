@@ -6,7 +6,7 @@
 // agent_approvals + orchestrator_events tables, same dual-mode auth
 // (browser JWT or server-to-server business_id) — trimmed to the three
 // agents this app currently implements real handlers for: Receptionist,
-// InvoiceBot, BookingBot.
+// InvoiceBot, BookingBot, QuoteBot.
 //
 // Deploy with: supabase functions deploy execute-agent-action
 
@@ -36,6 +36,9 @@ const BASE_RISK_SCORES: Record<string, Record<string, number>> = {
   },
   bookingbot: {
     create_booking: 0.25,
+  },
+  quotebot: {
+    send_quote: 0.6,
   },
 }
 
@@ -148,10 +151,23 @@ async function handleCreateBooking(supabase: SupabaseClient, businessId: string,
   return { success: true, result: { booking_id: data.id } }
 }
 
+async function handleSendQuote(supabase: SupabaseClient, businessId: string, context: Record<string, unknown>) {
+  const { quote_id } = context as { quote_id: string }
+  const { error } = await supabase
+    .from('quotes')
+    .update({ status: 'sent' })
+    .eq('id', quote_id)
+    .eq('business_id', businessId)
+
+  if (error) return { success: false, error: error.message }
+  return { success: true, result: { quote_id, status: 'sent' } }
+}
+
 const HANDLERS: Record<string, Record<string, ActionHandler>> = {
   receptionist: { check_availability: handleCheckAvailability },
   invoicebot: { send_invoice: handleSendInvoice, chase_invoice: handleChaseInvoice },
   bookingbot: { create_booking: handleCreateBooking },
+  quotebot: { send_quote: handleSendQuote },
 }
 
 interface AgentActionPayload {

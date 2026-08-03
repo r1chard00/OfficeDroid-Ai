@@ -36,9 +36,9 @@ export const AGENT_REGISTRY: Record<string, AgentInfo> = {
   quotebot: {
     id: 'quotebot',
     name: 'QuoteBot',
-    description: 'Creates and sends quotes for jobs.',
-    capabilities: ['create_quote', 'send_quote', 'follow_up_quote'],
-    implemented: false,
+    description: 'Sends quotes for jobs — accepted quotes convert to an invoice with one click.',
+    capabilities: ['send_quote'],
+    implemented: true,
   },
   reminderbot: {
     id: 'reminderbot',
@@ -63,4 +63,5 @@ export const RISK_SCORES: Record<string, Record<string, number>> = {
   receptionist: { check_availability: 0 },
   invoicebot: { send_invoice: 0.7, chase_invoice: 0.5 },
   bookingbot: { create_booking: 0.25 },
+  quotebot: { send_quote: 0.6 },
 }
